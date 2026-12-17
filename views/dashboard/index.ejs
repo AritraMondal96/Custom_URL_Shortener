@@ -1,0 +1,192 @@
+<%- include('../partials/header', { title, user }) %>
+
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">YOUR WORKSPACE</p>
+    <h1>Link dashboard</h1>
+    <p class="muted">Create, organize and track your short links.</p>
+  </div>
+</section>
+
+<% if (success) { %>
+  <div class="alert success"><%= success %></div>
+<% } %>
+
+<% if (error) { %>
+  <div class="alert error"><%= error %></div>
+<% } %>
+
+<section class="stats-grid">
+  <div class="stat-card">
+    <span>Total links</span>
+    <strong><%= urls.length %></strong>
+  </div>
+
+  <div class="stat-card">
+    <span>Total clicks</span>
+    <strong><%= totalClicks %></strong>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-heading">
+    <div>
+      <h2>Create a short link</h2>
+      <p class="muted">
+        Paste a destination URL and optionally choose your own alias.
+      </p>
+    </div>
+  </div>
+
+  <form action="/u" method="POST" class="create-form">
+
+    <label>
+      Destination URL
+      <input
+        type="url"
+        name="redirectURL"
+        required
+        placeholder="https://example.com/your/very/long/link"
+      >
+    </label>
+
+    <div class="form-row">
+      <label>
+        Custom alias <span class="optional">(optional)</span>
+        <input
+          name="customAlias"
+          minlength="3"
+          maxlength="30"
+          pattern="[A-Za-z0-9_-]{3,30}"
+          placeholder="my-custom-link"
+        >
+      </label>
+
+      <label>
+        Expiry date <span class="optional">(optional)</span>
+        <input
+          type="datetime-local"
+          name="expiresAt"
+          id="expiresAt"
+        >
+      </label>
+    </div>
+
+    <p class="hint">
+      Alias: 3–30 characters; letters, numbers, hyphens and underscores only.
+      Expiry must be in the future.
+    </p>
+
+    <button class="btn btn-primary" type="submit">
+      Shorten URL <span>→</span>
+    </button>
+
+  </form>
+</section>
+
+<section class="panel">
+
+  <div class="panel-heading">
+    <div>
+      <h2>Your links</h2>
+      <p class="muted">All links created by your account.</p>
+    </div>
+  </div>
+
+  <% if (!urls.length) { %>
+
+    <div class="empty">
+      <div class="empty-icon">↗</div>
+      <h3>No links yet</h3>
+      <p class="muted">Create your first short link above.</p>
+    </div>
+
+  <% } else { %>
+
+    <div class="links-list">
+
+      <% urls.forEach(item => {
+        const shortUrl = `${baseUrl}/${item.shortId}`;
+      %>
+
+        <div class="link-card">
+
+          <div class="link-card-header">
+            <div class="link-id">
+              <h3>Short ID: <%= item.shortId %></h3>
+            </div>
+
+            <span class="status-badge <%= item.status === 'Expired' ? 'status-expired' : 'status-active' %>">
+              <%= item.status %>
+            </span>
+          </div>
+
+          <div class="link-destination">
+            <span class="detail-label">Destination</span>
+            <p title="<%= item.redirectURL %>">
+              <%= item.redirectURL %>
+            </p>
+          </div>
+
+          <div class="link-card-footer">
+
+            <div class="link-clicks">
+              <span class="detail-label">Clicks</span>
+              <strong><%= item.visitHistory.length %></strong>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-secondary copy-link"
+              data-copy-url="<%= shortUrl %>"
+            >
+              Copy link
+            </button>
+
+          </div>
+
+          <div class="link-expiry">
+            <span class="detail-label">Expiry</span>
+            <span>
+              <%= item.expiresAt
+                ? new Date(item.expiresAt).toLocaleString()
+                : 'Never'
+              %>
+            </span>
+          </div>
+
+          <div class="actions">
+
+            <a href="/u/manage/<%= item._id %>/edit">
+              Edit
+            </a>
+
+            <a href="/u/manage/<%= item._id %>/analytics">
+              Analytics
+            </a>
+
+            <form
+              method="POST"
+              action="/u/manage/<%= item._id %>/delete"
+              onsubmit="return confirm('Delete this short link?')"
+            >
+              <button class="delete-link" type="submit">
+                Delete
+              </button>
+            </form>
+
+          </div>
+
+        </div>
+
+      <% }) %>
+
+    </div>
+
+  <% } %>
+
+</section>
+
+<script src="/js/dashboard.js"></script>
+
+<%- include('../partials/footer') %>

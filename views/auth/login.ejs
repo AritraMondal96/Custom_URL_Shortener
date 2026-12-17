@@ -1,0 +1,30 @@
+<%- include('../partials/header', { title, user: null }) %>
+<section class="auth-card">
+  <p class="eyebrow">WELCOME BACK</p>
+  <h1>Login to LinkLite</h1>
+  <p class="muted">Your links and analytics are waiting.</p>
+  <% if (error) { %>
+  <div class="alert error"><%= error %></div>
+  <% } %>
+  <form method="POST" action="/login" class="form-stack">
+    <label
+      >Email address<input
+        type="email"
+        name="email"
+        required
+        autocomplete="email"
+        placeholder="you@example.com" /></label
+    ><label
+      >Password<input
+        type="password"
+        name="password"
+        required
+        autocomplete="current-password"
+        placeholder="Your password" /></label
+    ><button class="btn btn-primary full" type="submit">Login</button>
+  </form>
+  <p class="muted center">
+    New here? <a href="/register">Create an account</a>
+  </p>
+</section>
+<%- include('../partials/footer') %>

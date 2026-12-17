@@ -1,0 +1,88 @@
+
+<%- include('../partials/header', { title, user }) %>
+
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">LINK SETTINGS</p>
+    <h1>Edit short link</h1>
+    <p class="muted">Update the destination, alias or expiry date.</p>
+  </div>
+
+  <a class="btn btn-ghost" href="/dashboard">← Dashboard</a>
+</section>
+
+<section class="panel">
+
+  <div class="destination-box">
+    <span class="muted">Current Short ID</span>
+    <h3><%= url.shortId %></h3>
+  </div>
+
+  <form
+    action="/u/manage/<%= url._id %>/edit"
+    method="POST"
+    class="create-form"
+  >
+
+    <label>
+      Destination URL
+      <input
+        type="url"
+        name="redirectURL"
+        required
+        value="<%= url.redirectURL %>"
+      >
+    </label>
+
+    <div class="form-row">
+
+      <label>
+        Custom alias <span class="optional">(optional)</span>
+        <input
+          name="customAlias"
+          minlength="3"
+          maxlength="30"
+          pattern="[A-Za-z0-9_-]{3,30}"
+          value="<%= url.shortId %>"
+          title="Use 3–30 letters, numbers, hyphens or underscores."
+        >
+      </label>
+
+      <label>
+        Expiry date <span class="optional">(optional)</span>
+        <input
+          type="datetime-local"
+          name="expiresAt"
+          id="expiresAt"
+          value="<%= url.expiresAt ? new Date(url.expiresAt).toISOString().slice(0,16) : '' %>"
+        >
+      </label>
+
+    </div>
+
+    <p class="hint">
+      Leave the alias unchanged to keep your current Short ID.
+      You can enter a new alias to change it.
+    </p>
+
+    <p class="hint">
+      Alias: 3–30 characters; letters, numbers, hyphens and underscores only.
+      Reserved application route names cannot be used.
+    </p>
+
+    <p class="hint">
+      Changing the alias will make the old short URL stop working.
+      Leave expiry blank for no expiry.
+    </p>
+
+    <button class="btn btn-primary" type="submit">
+      Save changes
+    </button>
+
+  </form>
+
+</section>
+
+<script src="/js/dashboard.js"></script>
+
+<%- include('../partials/footer') %>
